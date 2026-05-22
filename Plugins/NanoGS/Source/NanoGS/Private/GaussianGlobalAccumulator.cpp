@@ -41,13 +41,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- ViewData buffer ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalViewDataBuffer"),
-			NewAllocatedCount * ViewDataStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalViewDataBuffer"));
+		GlobalViewDataBuffer = RHICmdList.CreateStructuredBuffer(
 			ViewDataStride,
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalViewDataBuffer = RHICmdList.CreateBuffer(Desc);
+			NewAllocatedCount * ViewDataStride,
+			BUF_UnorderedAccess | BUF_ShaderResource,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalViewDataBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalViewDataBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -60,13 +61,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- Sort distance buffer (primary) ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortDistanceBuffer"),
-			NewAllocatedCount * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortDistanceBuffer"));
+		GlobalSortDistanceBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortDistanceBuffer = RHICmdList.CreateBuffer(Desc);
+			NewAllocatedCount * UintStride,
+			BUF_UnorderedAccess,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortDistanceBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalSortDistanceBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -75,13 +77,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- Sort distance buffer (alt) ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortDistanceBufferAlt"),
-			NewAllocatedCount * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortDistanceBufferAlt"));
+		GlobalSortDistanceBufferAlt = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortDistanceBufferAlt = RHICmdList.CreateBuffer(Desc);
+			NewAllocatedCount * UintStride,
+			BUF_UnorderedAccess,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortDistanceBufferAltUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalSortDistanceBufferAlt, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -90,13 +93,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- Sort keys buffer (primary) ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortKeysBuffer"),
-			NewAllocatedCount * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortKeysBuffer"));
+		GlobalSortKeysBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortKeysBuffer = RHICmdList.CreateBuffer(Desc);
+			NewAllocatedCount * UintStride,
+			BUF_UnorderedAccess | BUF_ShaderResource,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortKeysBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalSortKeysBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -109,13 +113,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- Sort keys buffer (alt) ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortKeysBufferAlt"),
-			NewAllocatedCount * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortKeysBufferAlt"));
+		GlobalSortKeysBufferAlt = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortKeysBufferAlt = RHICmdList.CreateBuffer(Desc);
+			NewAllocatedCount * UintStride,
+			BUF_UnorderedAccess,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortKeysBufferAltUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalSortKeysBufferAlt, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -125,13 +130,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 	// --- Radix histogram: 256 * NumTiles ---
 	{
 		uint32 HistogramCount = 256 * NewNumTiles;
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalRadixHistogramBuffer"),
-			HistogramCount * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalRadixHistogramBuffer"));
+		GlobalRadixHistogramBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalRadixHistogramBuffer = RHICmdList.CreateBuffer(Desc);
+			HistogramCount * UintStride,
+			BUF_UnorderedAccess,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalRadixHistogramBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalRadixHistogramBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -140,13 +146,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- Radix digit offset: 256 entries ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalRadixDigitOffsetBuffer"),
-			256 * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalRadixDigitOffsetBuffer"));
+		GlobalRadixDigitOffsetBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalRadixDigitOffsetBuffer = RHICmdList.CreateBuffer(Desc);
+			256 * UintStride,
+			BUF_UnorderedAccess,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalRadixDigitOffsetBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalRadixDigitOffsetBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -155,13 +162,14 @@ void FGaussianGlobalAccumulator::ResizeIfNeeded(FRHICommandListBase& RHICmdList,
 
 	// --- SortParams: 2 uints — SRV for non-compaction sort, UAV written by PrefixSumCS ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortParamsBuffer"),
-			2 * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortParamsBuffer"));
+		GlobalSortParamsBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortParamsBuffer = RHICmdList.CreateBuffer(Desc);
+			2 * UintStride,
+			BUF_UnorderedAccess | BUF_ShaderResource,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortParamsBufferSRV = RHICmdList.CreateShaderResourceView(
 			GlobalSortParamsBuffer, FRHIViewDesc::CreateBufferSRV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -192,13 +200,14 @@ void FGaussianGlobalAccumulator::EnsureCompactionBuffersAllocated(FRHICommandLis
 
 	// --- GlobalVisibleCountArray: [MAX_PROXY_COUNT] uints ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalVisibleCountArrayBuffer"),
-			MAX_PROXY_COUNT * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalVisibleCountArrayBuffer"));
+		GlobalVisibleCountArrayBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalVisibleCountArrayBuffer = RHICmdList.CreateBuffer(Desc);
+			MAX_PROXY_COUNT * UintStride,
+			BUF_UnorderedAccess | BUF_ShaderResource,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalVisibleCountArrayBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalVisibleCountArrayBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -211,13 +220,14 @@ void FGaussianGlobalAccumulator::EnsureCompactionBuffersAllocated(FRHICommandLis
 
 	// --- GlobalBaseOffsets: [MAX_PROXY_COUNT + 1] uints ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalBaseOffsetsBuffer"),
-			(MAX_PROXY_COUNT + 1) * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalBaseOffsetsBuffer"));
+		GlobalBaseOffsetsBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalBaseOffsetsBuffer = RHICmdList.CreateBuffer(Desc);
+			(MAX_PROXY_COUNT + 1) * UintStride,
+			BUF_UnorderedAccess | BUF_ShaderResource,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalBaseOffsetsBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalBaseOffsetsBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -230,13 +240,14 @@ void FGaussianGlobalAccumulator::EnsureCompactionBuffersAllocated(FRHICommandLis
 
 	// --- GlobalCalcDistIndirectArgs: [3] uints ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalCalcDistIndirectArgsBuffer"),
-			3 * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalCalcDistIndirectArgsBuffer"));
+		GlobalCalcDistIndirectArgsBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalCalcDistIndirectArgsBuffer = RHICmdList.CreateBuffer(Desc);
+			3 * UintStride,
+			BUF_UnorderedAccess | BUF_DrawIndirect,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalCalcDistIndirectArgsBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalCalcDistIndirectArgsBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -245,13 +256,14 @@ void FGaussianGlobalAccumulator::EnsureCompactionBuffersAllocated(FRHICommandLis
 
 	// --- GlobalSortIndirectArgsGlobal: [3] uints ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalSortIndirectArgsGlobalBuffer"),
-			3 * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalSortIndirectArgsGlobalBuffer"));
+		GlobalSortIndirectArgsGlobalBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalSortIndirectArgsGlobalBuffer = RHICmdList.CreateBuffer(Desc);
+			3 * UintStride,
+			BUF_UnorderedAccess | BUF_DrawIndirect,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalSortIndirectArgsGlobalBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalSortIndirectArgsGlobalBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -260,13 +272,14 @@ void FGaussianGlobalAccumulator::EnsureCompactionBuffersAllocated(FRHICommandLis
 
 	// --- GlobalDrawIndirectArgs: [5] uints ---
 	{
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GlobalDrawIndirectArgsBuffer"),
-			5 * UintStride,
+		FRHIResourceCreateInfo CreateInfo(TEXT("GlobalDrawIndirectArgsBuffer"));
+		GlobalDrawIndirectArgsBuffer = RHICmdList.CreateStructuredBuffer(
 			UintStride,
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		GlobalDrawIndirectArgsBuffer = RHICmdList.CreateBuffer(Desc);
+			5 * UintStride,
+			BUF_UnorderedAccess | BUF_DrawIndirect,
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		GlobalDrawIndirectArgsBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			GlobalDrawIndirectArgsBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)

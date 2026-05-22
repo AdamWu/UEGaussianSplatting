@@ -424,7 +424,7 @@ void UGaussianSplatAsset::CreateColorTextureFromData()
 		ColorTextureWidth, ColorTextureHeight);
 
 	// Create texture - use Transient flag since this is recreated at runtime
-	ColorTexture = NewObject<UTexture2D>(this, NAME_None, RF_Transient);
+	ColorTexture = NewObject<UTexture2D>(GetTransientPackage(), NAME_None, RF_Transient);
 
 	// Initialize platform data
 	FTexturePlatformData* PlatformData = new FTexturePlatformData();
@@ -441,7 +441,11 @@ void UGaussianSplatAsset::CreateColorTextureFromData()
 	ColorTexture->AddressY = TA_Clamp;
 	ColorTexture->NeverStream = true;
 	ColorTexture->LODGroup = TEXTUREGROUP_Pixels2D;
+#if WITH_EDITOR
 	ColorTexture->MipGenSettings = TMGS_NoMipmaps;
+#else
+	ColorTexture->MipLoadOptions = ETextureMipLoadOptions::OnlyFirstMip;
+#endif
 
 	// Create mip 0
 	FTexture2DMipMap* Mip = new FTexture2DMipMap();
@@ -873,7 +877,7 @@ void UGaussianSplatAsset::CreateThumbnailTextureFromData()
 	}
 
 	// Create a transient texture (not saved, recreated on load)
-	ThumbnailTexture = NewObject<UTexture2D>(this, NAME_None, RF_Transient);
+	ThumbnailTexture = NewObject<UTexture2D>(GetTransientPackage(), NAME_None, RF_Transient);
 
 	FTexturePlatformData* PlatformData = new FTexturePlatformData();
 	PlatformData->SizeX       = ThumbnailSize;

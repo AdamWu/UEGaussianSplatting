@@ -13,6 +13,7 @@
 #include "DynamicMeshBuilder.h"
 #include "Materials/Material.h"
 #include "EngineUtils.h"
+#include "MaterialDomain.h"
 
 //////////////////////////////////////////////////////////////////////////
 // FGaussianSplatGPUResources
@@ -237,13 +238,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		// Dummy ClusterVisibilityBitmap (1 uint)
 		{
 			const uint32 BufferSize = sizeof(uint32);
-			FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-				TEXT("GaussianClusterVisibilityBitmapDummy"),
+
+			FRHIResourceCreateInfo CreateInfo(TEXT("GaussianClusterVisibilityBitmapDummy"));
+			ClusterVisibilityBitmap = RHICmdList.CreateBuffer(
 				BufferSize,
+				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
 				sizeof(uint32),
-				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer)
-				.SetInitialState(ERHIAccess::SRVMask);
-			ClusterVisibilityBitmap = RHICmdList.CreateBuffer(Desc);
+				ERHIAccess::SRVMask,
+				CreateInfo
+			);
 
 			uint32 Zero = 0;
 			void* Data = RHICmdList.LockBuffer(ClusterVisibilityBitmap, 0, BufferSize, RLM_WriteOnly);
@@ -259,13 +262,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		// Dummy LODClusterSelectedBitmap (1 uint)
 		{
 			const uint32 BufferSize = sizeof(uint32);
-			FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-				TEXT("GaussianLODClusterSelectedBitmapDummy"),
+
+			FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODClusterSelectedBitmapDummy"));
+			LODClusterSelectedBitmap = RHICmdList.CreateBuffer(
 				BufferSize,
+				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
 				sizeof(uint32),
-				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer)
-				.SetInitialState(ERHIAccess::SRVMask);
-			LODClusterSelectedBitmap = RHICmdList.CreateBuffer(Desc);
+				ERHIAccess::SRVMask,
+				CreateInfo
+			);
 
 			uint32 Zero = 0;
 			void* Data = RHICmdList.LockBuffer(LODClusterSelectedBitmap, 0, BufferSize, RLM_WriteOnly);
@@ -281,13 +286,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		// Dummy SelectedClusterBuffer (1 uint)
 		{
 			const uint32 BufferSize = sizeof(uint32);
-			FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-				TEXT("GaussianSelectedClusterBufferDummy"),
+
+			FRHIResourceCreateInfo CreateInfo(TEXT("GaussianSelectedClusterBufferDummy"));
+			SelectedClusterBuffer = RHICmdList.CreateBuffer(
 				BufferSize,
+				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
 				sizeof(uint32),
-				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer)
-				.SetInitialState(ERHIAccess::SRVMask);
-			SelectedClusterBuffer = RHICmdList.CreateBuffer(Desc);
+				ERHIAccess::SRVMask,
+				CreateInfo
+			);
 
 			uint32 Zero = 0;
 			void* Data = RHICmdList.LockBuffer(SelectedClusterBuffer, 0, BufferSize, RLM_WriteOnly);
@@ -303,13 +310,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		// Dummy CompactedSplatIndicesBuffer (1 uint) - needed even when UseCompaction=0
 		{
 			const uint32 BufferSize = sizeof(uint32);
-			FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-				TEXT("GaussianCompactedSplatIndicesBufferDummy"),
+
+			FRHIResourceCreateInfo CreateInfo(TEXT("GaussianCompactedSplatIndicesBufferDummy"));
+			CompactedSplatIndicesBuffer = RHICmdList.CreateBuffer(
 				BufferSize,
+				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
 				sizeof(uint32),
-				BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer)
-				.SetInitialState(ERHIAccess::SRVMask);
-			CompactedSplatIndicesBuffer = RHICmdList.CreateBuffer(Desc);
+				ERHIAccess::SRVMask,
+				CreateInfo
+			);
 
 			uint32 Zero = 0;
 			void* Data = RHICmdList.LockBuffer(CompactedSplatIndicesBuffer, 0, BufferSize, RLM_WriteOnly);
@@ -329,13 +338,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// Size = max possible visible clusters (all clusters could be visible)
 	{
 		const uint32 BufferSize = ClusterCount * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianVisibleClusterBuffer"),
+
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianVisibleClusterBuffer"));
+		VisibleClusterBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		VisibleClusterBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		VisibleClusterBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			VisibleClusterBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -350,13 +361,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// Create visible cluster count buffer (single uint, atomic counter)
 	{
 		const uint32 BufferSize = sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianVisibleClusterCountBuffer"),
+
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianVisibleClusterCountBuffer"));
+		VisibleClusterCountBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		VisibleClusterCountBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		VisibleClusterCountBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			VisibleClusterCountBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -373,13 +386,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// Total: 20 bytes, but we use 32 bytes for alignment
 	{
 		const uint32 BufferSize = 32;  // 5 uints + padding for alignment
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianIndirectDrawArgsBuffer"),
+		
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianIndirectDrawArgsBuffer"));
+		IndirectDrawArgsBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::IndirectArgs);
-		IndirectDrawArgsBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::IndirectArgs,
+			CreateInfo
+		);
 
 		// Initialize with default values
 		// IndexCountPerInstance = 6 (2 triangles per quad)
@@ -407,13 +422,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		uint32 BitmapSize = FMath::DivideAndRoundUp(ClusterCount, 32) * sizeof(uint32);
 		BitmapSize = FMath::Max(BitmapSize, (uint32)sizeof(uint32));  // At least one uint32
 
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianClusterVisibilityBitmap"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianClusterVisibilityBitmap"));
+		ClusterVisibilityBitmap = RHICmdList.CreateBuffer(
 			BitmapSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		ClusterVisibilityBitmap = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		ClusterVisibilityBitmapUAV = RHICmdList.CreateUnorderedAccessView(
 			ClusterVisibilityBitmap, FRHIViewDesc::CreateBufferUAV()
@@ -433,13 +449,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 		uint32 BufferSize = LeafClusterCount * sizeof(uint32);
 		BufferSize = FMath::Max(BufferSize, (uint32)sizeof(uint32));  // At least one uint32
 
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianSelectedClusterBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianSelectedClusterBuffer"));
+		SelectedClusterBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		SelectedClusterBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		SelectedClusterBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			SelectedClusterBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -457,13 +474,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// LOD cluster buffer - stores unique parent cluster indices
 	{
 		uint32 BufferSize = ClusterCount * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianLODClusterBuffer"),
+
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODClusterBuffer"));
+		LODClusterBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		LODClusterBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		LODClusterBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			LODClusterBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -478,13 +497,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// LOD cluster count buffer (atomic counter)
 	{
 		uint32 BufferSize = sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianLODClusterCountBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODClusterCountBuffer"));
+		LODClusterCountBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		LODClusterCountBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		LODClusterCountBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			LODClusterCountBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -501,14 +521,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	{
 		uint32 BitmapSize = FMath::DivideAndRoundUp(ClusterCount, 32) * sizeof(uint32);
 		BitmapSize = FMath::Max(BitmapSize, (uint32)sizeof(uint32));
-
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianLODClusterSelectedBitmap"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODClusterSelectedBitmap"));
+		LODClusterSelectedBitmap = RHICmdList.CreateBuffer(
 			BitmapSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		LODClusterSelectedBitmap = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		LODClusterSelectedBitmapUAV = RHICmdList.CreateUnorderedAccessView(
 			LODClusterSelectedBitmap, FRHIViewDesc::CreateBufferUAV()
@@ -523,13 +543,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// LOD splat total buffer (atomic counter for total LOD splats)
 	{
 		uint32 BufferSize = sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianLODSplatTotalBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODSplatTotalBuffer"));
+		LODSplatTotalBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		LODSplatTotalBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		LODSplatTotalBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			LODSplatTotalBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -544,13 +565,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// LOD splat output count buffer (atomic counter for valid LOD splat output)
 	{
 		uint32 BufferSize = sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianLODSplatOutputCountBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianLODSplatOutputCountBuffer"));
+		LODSplatOutputCountBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		LODSplatOutputCountBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		LODSplatOutputCountBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			LODSplatOutputCountBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -568,13 +590,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// CompactedSplatIndicesBuffer - stores visible splat indices
 	{
 		const uint32 BufferSize = TotalSplatCount * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianCompactedSplatIndicesBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianCompactedSplatIndicesBuffer"));
+		CompactedSplatIndicesBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		CompactedSplatIndicesBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		CompactedSplatIndicesBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			CompactedSplatIndicesBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -589,13 +612,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// VisibleSplatCountBuffer - atomic counter for visible splat count
 	{
 		const uint32 BufferSize = sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianVisibleSplatCountBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianVisibleSplatCountBuffer"));
+		VisibleSplatCountBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		VisibleSplatCountBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 
 		VisibleSplatCountBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			VisibleSplatCountBuffer, FRHIViewDesc::CreateBufferUAV()
@@ -611,13 +635,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// Format: uint3 (numGroupsX, numGroupsY, numGroupsZ)
 	{
 		const uint32 BufferSize = 3 * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianIndirectDispatchArgsBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianIndirectDispatchArgsBuffer"));
+		IndirectDispatchArgsBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::IndirectArgs);
-		IndirectDispatchArgsBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::IndirectArgs,
+			CreateInfo
+		);
 
 		// Initialize with default values (1, 1, 1)
 		uint32 InitData[3] = { 1, 1, 1 };
@@ -638,13 +663,15 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	// CalcViewDataCompactedGlobal.
 	{
 		const uint32 BufferSize = 3 * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianSortIndirectArgsBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianSortIndirectArgsBuffer"));
+		SortIndirectArgsBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_DrawIndirect | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		SortIndirectArgsBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
+
 		SortIndirectArgsBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			SortIndirectArgsBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -652,13 +679,14 @@ void FGaussianSplatGPUResources::CreatePerInstanceBuffers(FRHICommandListBase& R
 	}
 	{
 		const uint32 BufferSize = 2 * sizeof(uint32);
-		FRHIBufferCreateDesc Desc = FRHIBufferCreateDesc::Create(
-			TEXT("GaussianSortParamsBuffer"),
+		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianSortParamsBuffer"));
+		SortParamsBuffer = RHICmdList.CreateBuffer(
 			BufferSize,
+			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer,
 			sizeof(uint32),
-			BUF_UnorderedAccess | BUF_ShaderResource | BUF_StructuredBuffer)
-			.SetInitialState(ERHIAccess::UAVCompute);
-		SortParamsBuffer = RHICmdList.CreateBuffer(Desc);
+			ERHIAccess::UAVCompute,
+			CreateInfo
+		);
 		SortParamsBufferUAV = RHICmdList.CreateUnorderedAccessView(
 			SortParamsBuffer, FRHIViewDesc::CreateBufferUAV()
 				.SetType(FRHIViewDesc::EBufferType::Structured)
@@ -799,7 +827,7 @@ void FGaussianSplatSceneProxy::GetDynamicMeshElements(
 
 				// Use default opaque surface material – only its depth output matters here.
 				// bDisableBackfaceCulling=true so all faces are drawn regardless of winding.
-				UMaterialInterface* HitMaterial = UMaterial::GetDefaultMaterial(MD_Surface);
+				UMaterialInterface* HitMaterial = UMaterial::GetDefaultMaterial(EMaterialDomain::MD_Surface);
 				MeshBuilder.GetMesh(
 					GetLocalToWorld(),
 					HitMaterial->GetRenderProxy(),
