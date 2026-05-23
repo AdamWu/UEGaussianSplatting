@@ -846,7 +846,7 @@ void FGaussianSplatSceneProxy::GetDynamicMeshElements(
 
 //critical setup. creates FGaussianSplatGPUResources which uploads all the GPU buffers 
 // registers itself with the ViewExtension
-void FGaussianSplatSceneProxy::CreateRenderThreadResources(FRHICommandListBase& RHICmdList)
+void FGaussianSplatSceneProxy::CreateRenderThreadResources()
 {
 	if (CachedAsset && CachedAsset->IsValid())
 	{
@@ -873,6 +873,7 @@ void FGaussianSplatSceneProxy::CreateRenderThreadResources(FRHICommandListBase& 
 
 			if (TextureResource && TextureResource->TextureRHI)
 			{
+				FRHICommandListImmediate& RHICmdList = FRHICommandListImmediate::Get();
 				GPUResources->ColorTexture = TextureResource->TextureRHI;
 				GPUResources->ColorTextureSRV = RHICmdList.CreateShaderResourceView(
 					GPUResources->ColorTexture,

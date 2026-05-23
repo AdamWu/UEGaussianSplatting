@@ -354,7 +354,7 @@ public:
 		uint32 VisibilityMap,
 		FMeshElementCollector& Collector) const override;
 
-	virtual void CreateRenderThreadResources(FRHICommandListBase& RHICmdList) override;
+	virtual void CreateRenderThreadResources() override;
 	virtual void DestroyRenderThreadResources() override;
 #if WITH_EDITOR
 	virtual HHitProxy* CreateHitProxies(UPrimitiveComponent* Component, TArray<TRefCountPtr<HHitProxy>>& OutHitProxies) override;

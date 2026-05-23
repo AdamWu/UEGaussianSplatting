@@ -9,6 +9,7 @@
 #include "RenderGraphBuilder.h"
 #include "GaussianDataTypes.h"
 #include "GaussianClusterTypes.h"
+#include "DataDrivenShaderPlatformInfo.h"
 
 /**
  * Compute shader for calculating view-dependent data for each Gaussian splat
