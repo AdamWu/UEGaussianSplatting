@@ -179,8 +179,8 @@ void FGaussianSplatRenderData::CreateGPUBuffers(FRHICommandListBase& RHICmdList)
 		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianPackedSplatBuffer"));
 		PackedSplatBuffer = RHICmdList.CreateBuffer(
 			PackedSplatData.Num(),
-			BUF_Static | BUF_ShaderResource | BUF_ByteAddressBuffer,
-			0,
+			BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
+			sizeof(uint32) * 4,
 			ERHIAccess::SRVMask,
 			CreateInfo
 		);
@@ -191,7 +191,7 @@ void FGaussianSplatRenderData::CreateGPUBuffers(FRHICommandListBase& RHICmdList)
 
 		PackedSplatBufferSRV = RHICmdList.CreateShaderResourceView(
 			PackedSplatBuffer, FRHIViewDesc::CreateBufferSRV()
-				.SetType(FRHIViewDesc::EBufferType::Raw));
+				.SetType(FRHIViewDesc::EBufferType::Structured).SetStride(sizeof(uint32) * 4));
 		SharedBufferCount++;
 	}
 
@@ -206,8 +206,8 @@ void FGaussianSplatRenderData::CreateGPUBuffers(FRHICommandListBase& RHICmdList)
 		FRHIResourceCreateInfo CreateInfo(TEXT("GaussianSHBuffer"));
 		SHBuffer = RHICmdList.CreateBuffer(
 			SHDataSize,
-			BUF_Static | BUF_ShaderResource | BUF_ByteAddressBuffer,
-			0,
+			BUF_Static | BUF_ShaderResource | BUF_StructuredBuffer,
+			sizeof(uint32),
 			ERHIAccess::SRVMask,
 			CreateInfo
 		);
@@ -225,7 +225,7 @@ void FGaussianSplatRenderData::CreateGPUBuffers(FRHICommandListBase& RHICmdList)
 
 		SHBufferSRV = RHICmdList.CreateShaderResourceView(
 			SHBuffer, FRHIViewDesc::CreateBufferSRV()
-				.SetType(FRHIViewDesc::EBufferType::Raw));
+				.SetType(FRHIViewDesc::EBufferType::Structured).SetStride(sizeof(uint32)));
 		SharedBufferCount++;
 	}
 

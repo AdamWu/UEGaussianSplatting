@@ -21,8 +21,8 @@ class FGaussianSplatCalcViewDataCS : public FGlobalShader
 	SHADER_USE_PARAMETER_STRUCT(FGaussianSplatCalcViewDataCS, FGlobalShader);
 
 	BEGIN_SHADER_PARAMETER_STRUCT(FParameters, )
-		SHADER_PARAMETER_SRV(ByteAddressBuffer, PackedSplatBuffer)  // 16 bytes/splat packed data
-		SHADER_PARAMETER_SRV(ByteAddressBuffer, SHBuffer)           // SH data (currently unused)
+		SHADER_PARAMETER_SRV(StructuredBuffer<uint4>, PackedSplatBuffer)  // 16 bytes/splat packed data
+		SHADER_PARAMETER_SRV(StructuredBuffer<uint>, SHBuffer)           // SH data (currently unused)
 		SHADER_PARAMETER_UAV(RWStructuredBuffer<FGaussianSplatViewData>, ViewDataBuffer)
 		// Cluster visibility integration (UNIFIED APPROACH)
 		// SplatClusterIndexBuffer maps ALL splats to their cluster (original->leaf, LOD->parent)

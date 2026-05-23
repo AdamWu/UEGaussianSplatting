@@ -5,8 +5,8 @@
 #include "/Plugin/NanoGS/Private/GaussianSplatting.ush"
 
 // Shader parameters
-ByteAddressBuffer PackedSplatBuffer;  // 16 bytes/splat packed data
-ByteAddressBuffer SHBuffer;           // SH data (currently unused)
+StructuredBuffer<uint4> PackedSplatBuffer; // 16 bytes/splat packed data
+StructuredBuffer<uint> SHBuffer; // SH data (currently unused)
 RWStructuredBuffer<FGaussianSplatViewData> ViewDataBuffer; //pass calculated result to ViewDataBuffer
 
 // Cluster visibility integration (UNIFIED APPROACH)

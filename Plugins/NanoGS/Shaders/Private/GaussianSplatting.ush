@@ -33,13 +33,13 @@ struct FUnpackedSplat
 };
 
 // Unpack a splat from the packed buffer (16 bytes/splat)
-FUnpackedSplat UnpackSplat(ByteAddressBuffer packedBuffer, uint splatIndex)
+FUnpackedSplat UnpackSplat(StructuredBuffer<uint4> packedBuffer, uint splatIndex)
 {
 	FUnpackedSplat result;
 
 	// Load 4 uint32 words (16 bytes)
 	uint offset = splatIndex * 16;
-	uint4 packed = packedBuffer.Load4(offset);
+    uint4 packed = packedBuffer[splatIndex];
 
 	// Decode color (sRGB uint8 → [0,1])
 	result.ColorOpacity.r = (packed.x & 0xFF) / 255.0;
@@ -144,7 +144,7 @@ float4 LoadColor(Texture2D colorTex, SamplerState colorSampler, uint splatIndex,
 // bufferCoeffs:  total coefficients stored per splat in the buffer (based on asset SHBands, e.g. 16 for band3)
 // numEvalCoeffs: how many coefficients to actually load/evaluate (based on SHOrder, <= bufferCoeffs)
 // Returns: shDC (DC coefficient), sh[15] (higher-order coefficients up to numEvalCoeffs-1, rest zeroed)
-void LoadSH(ByteAddressBuffer shBuffer, uint splatIndex, int bufferCoeffs, int numEvalCoeffs, out float3 shDC, out float3 sh[15])
+void LoadSH(StructuredBuffer<uint> shBuffer, uint splatIndex, int bufferCoeffs, int numEvalCoeffs, out float3 shDC, out float3 sh[15])
 {
 	// Format: Float16, 3 channels * bufferCoeffs * 2 bytes
 	// Each coefficient = 3 x float16 = 6 bytes
@@ -170,7 +170,7 @@ void LoadSH(ByteAddressBuffer shBuffer, uint splatIndex, int bufferCoeffs, int n
 	{
 		uint alignedOffset = baseOffset & ~3u;
 		uint misalignment = baseOffset & 3u;
-		uint3 data = shBuffer.Load3(alignedOffset);
+        uint2 data = uint2(shBuffer[alignedOffset >> 2], shBuffer[(alignedOffset >> 2) + 1]);
 
 		if (misalignment == 0)
 		{
@@ -201,7 +201,7 @@ void LoadSH(ByteAddressBuffer shBuffer, uint splatIndex, int bufferCoeffs, int n
 			uint misalignment = byteOffset & 3u;  // 0 or 2 (since 6-byte stride)
 
 			// Load 12 bytes (3 uints) to cover all cases
-			uint3 data = shBuffer.Load3(alignedOffset);
+            uint2 data = uint2(shBuffer[alignedOffset >> 2], shBuffer[(alignedOffset >> 2) + 1]);
 
 			if (misalignment == 0)
 			{
